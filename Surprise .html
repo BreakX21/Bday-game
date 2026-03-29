@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Drag Puzzle 🎉</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    text-align: center;
+  }
+
+  .screen { display: none; }
+  .active { display: block; }
+
+  .box {
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+
+  .puzzle {
+    width: 320px;
+    height: 320px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin: 20px auto;
+  }
+
+  .tile {
+    width: 80px;
+    height: 80px;
+    background-image: url('teacher.jpg');
+    background-size: 320px 320px;
+    cursor: grab;
+  }
+
+  button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #ff6f91;
+    color: white;
+    cursor: pointer;
+  }
+
+  #timer {
+    font-weight: bold;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="start" class="screen active">
+  <div class="box">
+    <h1>🎮 Birthday Challenge 🎮</h1>
+    <p>Can you solve it in 1 minute? ⏳</p>
+    <button onclick="startGame()">Start</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+  <div class="box">
+    <h2>🧩 Drag & Solve</h2>
+    <div id="timer">Time: 60</div>
+    <div class="puzzle" id="puzzle"></div>
+    <button onclick="shuffle()">Shuffle</button>
+  </div>
+</div>
+
+<!-- END -->
+<div id="end" class="screen">
+  <div class="box">
+    <h1>🎂 Happy Birthday Jayshree Didi 🎂</h1>
+    <p>You did it! 💖 From urs student _SOHAM_</p>
+  </div>
+</div>
+
+<script>
+const puzzle = document.getElementById('puzzle');
+let tiles = [];
+let dragged = null;
+let time = 60;
+let timerInterval;
+
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+  switchScreen('game');
+  createPuzzle();
+  startTimer();
+}
+
+function startTimer() {
+  time = 60;
+  document.getElementById('timer').innerText = "Time: " + time;
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    time--;
+    document.getElementById('timer').innerText = "Time: " + time;
+
+    if (time <= 0) {
+      clearInterval(timerInterval);
+      alert("Time's up! Try again 😄");
+      shuffle();
+      startTimer();
+    }
+  }, 1000);
+}
+
+function createPuzzle() {
+  puzzle.innerHTML = '';
+  tiles = [];
+
+  for (let i = 0; i < 16; i++) {
+    const tile = document.createElement('div');
+    tile.classList.add('tile');
+
+    const x = (i % 4) * 80;
+    const y = Math.floor(i / 4) * 80;
+    tile.style.backgroundPosition = `-${x}px -${y}px`;
+
+    tile.dataset.index = i;
+    tile.draggable = true;
+
+    tile.addEventListener('dragstart', () => dragged = tile);
+    tile.addEventListener('dragover', e => e.preventDefault());
+    tile.addEventListener('drop', () => swap(tile));
+
+    tiles.push(tile);
+    puzzle.appendChild(tile);
+  }
+}
+
+function swap(target) {
+  const draggedIndex = tiles.indexOf(dragged);
+  const targetIndex = tiles.indexOf(target);
+
+  [tiles[draggedIndex], tiles[targetIndex]] = [tiles[targetIndex], tiles[draggedIndex]];
+
+  render();
+  checkWin();
+}
+
+function render() {
+  puzzle.innerHTML = '';
+  tiles.forEach(tile => puzzle.appendChild(tile));
+}
+
+function shuffle() {
+  tiles.sort(() => Math.random() - 0.5);
+  render();
+}
+
+function checkWin() {
+  let win = true;
+
+  tiles.forEach((tile, index) => {
+    if (tile.dataset.index != index) win = false;
+  });
+
+  if (win) {
+    clearInterval(timerInterval);
+    setTimeout(() => switchScreen('end'), 500);
+  }
+}
+</script>
+
+</body>
+</html>
